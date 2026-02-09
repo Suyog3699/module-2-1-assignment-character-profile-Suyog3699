@@ -1,0 +1,81 @@
+name: Autograding Tests
+
+on:
+  push:
+    branches: [ main, solutions ]
+  pull_request:
+    branches: [ main, solutions ]
+  workflow_dispatch:
+
+permissions:
+  checks: write
+  actions: read
+  contents: read
+
+jobs:
+  run-autograding-tests:
+    # Only run in the template repo, not in student forks
+    if: github.repository == 'Hadzik-CS2420-GH-Classroom/module2.1-character-profile'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup CMake
+        uses: lukka/get-cmake@latest
+
+      - name: Configure CMake
+        run: cmake -B build -S .
+
+      - name: Build project
+        run: cmake --build build
+
+      - name: Destructor Tests
+        id: destructor-tests
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Destructor Tests
+          setup-command: ""
+          command: ./build/run_tests --gtest_filter="CharacterProfileTest.DestructorDoesNotCrash"
+          timeout: 10
+          max-score: 20
+
+      - name: Copy Constructor Tests
+        id: copy-constructor-tests
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Copy Constructor Tests
+          setup-command: ""
+          command: ./build/run_tests --gtest_filter="CharacterProfileTest.CopyConstructor*"
+          timeout: 10
+          max-score: 20
+
+      - name: Move Constructor Tests
+        id: move-constructor-tests
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Move Constructor Tests
+          setup-command: ""
+          command: ./build/run_tests --gtest_filter="CharacterProfileTest.MoveConstructor*"
+          timeout: 10
+          max-score: 20
+
+      - name: Main Demo Builds
+        id: main-demo-builds
+        uses: classroom-resources/autograding-command-grader@v1
+        with:
+          test-name: Main Demo Builds and Runs
+          setup-command: ""
+          command: ./build/CharacterProfile
+          timeout: 10
+          max-score: 20
+
+      - name: Autograding Reporter
+        uses: classroom-resources/autograding-grading-reporter@v1
+        env:
+          DESTRUCTOR-TESTS_RESULTS: "${{steps.destructor-tests.outputs.result}}"
+          COPY-CONSTRUCTOR-TESTS_RESULTS: "${{steps.copy-constructor-tests.outputs.result}}"
+          MOVE-CONSTRUCTOR-TESTS_RESULTS: "${{steps.move-constructor-tests.outputs.result}}"
+          MAIN-DEMO-BUILDS_RESULTS: "${{steps.main-demo-builds.outputs.result}}"
+        with:
+          runners: destructor-tests,copy-constructor-tests,move-constructor-tests,main-demo-builds
