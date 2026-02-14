@@ -15,7 +15,6 @@ permissions:
 jobs:
   run-autograding-tests:
     # Only run in the template repo, not in student forks
-    if: github.repository == 'Hadzik-CS2420-GH-Classroom/module2.1-character-profile'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
