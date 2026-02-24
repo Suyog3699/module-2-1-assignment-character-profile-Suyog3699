@@ -45,9 +45,15 @@ CharacterProfile::CharacterProfile(const std::string& name, int level, const Sta
 //   std::cout << "\n";
 // =============================================================================
 CharacterProfile::~CharacterProfile() {
-    // TODO: Implement the destructor
-    // 1. Print the destructor message (use the logging pattern above)
-    // 2. Delete stats_ to free the heap memory
+    std::cout << "Destructor (STACK " << shortAddr(this) << "): "
+              << "name=\"" << name_ << "\", stats=";
+    if (stats_) {
+        std::cout << "{"; stats_->print(); std::cout << "} (HEAP " << shortAddr(stats_) << ")";
+    } else {
+        std::cout << "(moved)";
+    }
+    std::cout << "\n";
+    delete stats_;
 }
 
 // =============================================================================
@@ -78,11 +84,13 @@ CharacterProfile::~CharacterProfile() {
 //             << " to HEAP " << shortAddr(stats_) << "\n";
 // =============================================================================
 CharacterProfile::CharacterProfile(const CharacterProfile& other)
-    // TODO: Initialize name_ from other.name_
-    // TODO: Initialize level_ from other.level_
-    // TODO: Initialize stats_ with a deep copy: new Stats(*other.stats_)
+    : name_(other.name_),
+      level_(other.level_),
+      stats_(new Stats(*other.stats_))
 {
-    // TODO: Print the copy constructor message (use the logging pattern above)
+    std::cout << "Copy Constructor (STACK " << shortAddr(this) << "): "
+              << "name=\"" << name_ << "\", copied stats from HEAP " << shortAddr(other.stats_)
+              << " to HEAP " << shortAddr(stats_) << "\n";
 }
 
 // =============================================================================
@@ -115,11 +123,13 @@ CharacterProfile::CharacterProfile(const CharacterProfile& other)
 //             << shortAddr(stats_) << "\n";
 // =============================================================================
 CharacterProfile::CharacterProfile(CharacterProfile&& other) noexcept
-    // TODO: Initialize name_ with std::move(other.name_)
-    // TODO: Initialize level_ from other.level_
-    // TODO: Initialize stats_ with std::exchange(other.stats_, nullptr)
+    : name_(std::move(other.name_)),
+      level_(other.level_),
+      stats_(std::exchange(other.stats_, nullptr))
 {
-    // TODO: Print the move constructor message (use the logging pattern above)
+    std::cout << "Move Constructor (STACK " << shortAddr(this) << "): "
+              << "name=\"" << name_ << "\", took ownership of stats at HEAP "
+              << shortAddr(stats_) << "\n";
 }
 
 // Prints profile info with a label and optional state hint
